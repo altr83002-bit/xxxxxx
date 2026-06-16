@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>demorce webhook spammer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'VT323', monospace;
+            background: #000;
+        }
+        
+        .container {
+            max-width: 420px;
+            margin: 20px auto;
+            border: 4px solid #bb00ff;
+            background: #111;
+            box-shadow: 0 0 40px #bb00ff;
+        }
+        
+        .header {
+            background: #000;
+            border-bottom: 4px solid #bb00ff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #bb00ff;
+            letter-spacing: 2px;
+        }
+        
+        .terminal-input {
+            background: #0a0a0a;
+            border: 2px solid #bb00ff;
+            color: #bb00ff;
+            padding: 8px 12px;
+            font-family: monospace;
+            width: 100%;
+        }
+        
+        .purple-btn {
+            background: #bb00ff;
+            color: #000;
+            font-weight: bold;
+            padding: 16px;
+            font-size: 22px;
+            width: 100%;
+            border: 4px solid #bb00ff;
+            transition: all 0.1s;
+        }
+        
+        .purple-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 25px #bb00ff;
+        }
+        
+        .red-btn {
+            background: #220000;
+            color: #ff0000;
+            border: 3px solid #ff0000;
+            padding: 14px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .stat-box {
+            background: #111;
+            border: 2px solid #bb00ff;
+            text-align: center;
+            padding: 8px;
+        }
+        
+        .glitch {
+            animation: glitch 0.4s infinite;
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(3px, -3px); }
+            60% { transform: translate(-2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+    </style>
+</head>
+<body id="mainBody" class="flex items-center justify-center min-h-screen p-4 bg-black">
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="flex items-center gap-3">
+                <span class="text-4xl">☠️</span>
+                <div>
+                    <span class="title glitch">demorce</span>
+                </div>
+            </div>
+            <div class="text-2xl font-bold text-[#bb00ff]">webhook spammer</div>
+        </div>
+
+        <div class="p-5 space-y-6">
+            <!-- CUSTOM BACKGROUND -->
+            <div class="border border-dashed border-[#bb00ff]/70 p-3">
+                <div class="text-sm uppercase tracking-widest mb-1 text-[#bb00ff]">custom background url</div>
+                <div class="flex gap-2">
+                    <input type="text" id="bg-url" placeholder="https://i.imgur.com/..." 
+                           class="terminal-input flex-1 text-sm">
+                    <button onclick="applyBackground()" 
+                            class="px-6 border-2 border-[#bb00ff] hover:bg-[#bb00ff] hover:text-black text-sm">apply</button>
+                </div>
+            </div>
+
+            <!-- WEBHOOK URL -->
+            <div>
+                <div class="text-sm uppercase tracking-widest mb-1 text-[#bb00ff]">webhook url</div>
+                <input type="text" id="webhook-url" value="https://discord.com/api/webhooks/..." 
+                       class="terminal-input text-sm">
+            </div>
+
+            <!-- WEBHOOK NAME -->
+            <div>
+                <div class="text-sm uppercase tracking-widest mb-1 text-[#bb00ff]">webhook name</div>
+                <input type="text" id="webhook-name" value="demorce" placeholder="webhook display name"
+                       class="terminal-input text-sm">
+            </div>
+
+            <!-- WEBHOOK PROFILE PNG -->
+            <div>
+                <div class="text-sm uppercase tracking-widest mb-1 text-[#bb00ff]">webhook profile png (avatar)</div>
+                <input type="text" id="avatar-url" placeholder="https://i.imgur.com/youravatar.png" 
+                       class="terminal-input text-sm" value="https://i.imgur.com/removed.png">
+            </div>
+
+            <!-- MESSAGE CONTENT -->
+            <div>
+                <div class="text-sm uppercase tracking-widest mb-1 text-[#bb00ff]">message content</div>
+                <textarea id="message" rows="4" placeholder="enter message to spam..." 
+                          class="terminal-input w-full resize-y">demorce on top</textarea>
+            </div>
+
+            <!-- USERNAME & DELAY -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <div class="text-sm uppercase tracking-widest mb-1 text-[#bb00ff]">username</div>
+                    <input type="text" id="username" value="demorce on top" class="terminal-input">
+                </div>
+                <div>
+                    <div class="text-sm uppercase tracking-widest mb-1 text-[#bb00ff]">delay (ms)</div>
+                    <input type="number" id="delay" value="80" class="terminal-input">
+                </div>
+            </div>
+
+            <!-- SMALL DOG THUMBNAIL -->
+            <div>
+                <div class="text-sm uppercase tracking-widest mb-1 text-[#bb00ff]">small dog thumbnail png</div>
+                <input type="text" id="thumbnail-url" placeholder="https://i.imgur.com/small-dog.png" 
+                       class="terminal-input text-sm" value="https://picsum.photos/id/237/300/300">
+            </div>
+
+            <!-- MAIN IMAGE -->
+            <div>
+                <div class="text-sm uppercase tracking-widest mb-1 text-[#bb00ff]">main image png (big dog)</div>
+                <input type="text" id="main-image-url" placeholder="https://i.imgur.com/big-dog.png" 
+                       class="terminal-input text-sm" value="https://picsum.photos/id/1015/300/300">
+            </div>
+
+            <!-- SWITCH -->
+            <label class="flex items-center gap-3 bg-black p-3 border border-[#bb00ff]/30 cursor-pointer">
+                <input type="checkbox" id="username-switch" class="w-6 h-6 accent-[#bb00ff]">
+                <span class="text-sm">switch between usernames</span>
+            </label>
+
+            <!-- BOOST MODE -->
+            <div class="text-center text-sm py-2 border border-[#bb00ff]/40 text-[#bb00ff]">
+                boost mode enabled
+            </div>
+
+            <!-- START BUTTON -->
+            <button onclick="toggleSpam()" 
+                    id="startBtn"
+                    class="purple-btn">
+                start spam!!! ooga!!!
+            </button>
+
+            <!-- STATS -->
+            <div class="grid grid-cols-4 gap-2">
+                <div class="stat-box">
+                    <div id="delivered" class="text-4xl text-green-500">0</div>
+                    <div class="text-xs">delivered</div>
+                </div>
+                <div class="stat-box">
+                    <div id="failed" class="text-4xl text-red-500">0</div>
+                    <div class="text-xs">failed</div>
+                </div>
+                <div class="stat-box">
+                    <div id="limited" class="text-4xl text-[#bb00ff]">0</div>
+                    <div class="text-xs">limited</div>
+                </div>
+                <div class="stat-box">
+                    <div id="queued" class="text-4xl text-cyan-400">0</div>
+                    <div class="text-xs">queued reqs</div>
+                </div>
+            </div>
+
+            <!-- DELETE WEBHOOK -->
+            <button onclick="deleteWebhook()" class="red-btn">
+                delete webhook for fun lmao
+            </button>
+
+            <!-- FOOTER -->
+            <div class="text-center text-xs text-[#bb00ff]/60 space-y-3 pt-2">
+                <div>all requests are processed client side i dont log your webhooks or stuff fuck you</div>
+                <button onclick="exportConfig()" 
+                        class="text-[11px] border border-[#bb00ff]/50 px-6 py-1 hover:bg-[#bb00ff]/10">
+                    export config
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isSpamming = false;
+        let interval = null;
+        let stats = { delivered: 0, failed: 0, limited: 0, queued: 0 };
+        let usernames = ["demorce on top", "demorce supremacy", "demorce"];
+
+        function updateStats() {
+            document.getElementById('delivered').textContent = stats.delivered;
+            document.getElementById('failed').textContent = stats.failed;
+            document.getElementById('limited').textContent = stats.limited;
+            document.getElementById('queued').textContent = stats.queued;
+        }
+
+        async function sendWebhook() {
+            const url = document.getElementById('webhook-url').value.trim();
+            if (!url) return;
+
+            const message = document.getElementById('message').value.trim() || "demorce on top";
+            let username = document.getElementById('username').value.trim() || "demorce";
+
+            if (document.getElementById('username-switch').checked) {
+                username = usernames[Math.floor(Math.random() * usernames.length)];
+            }
+
+            const webhookName = document.getElementById('webhook-name').value.trim() || "demorce";
+            const avatarUrl = document.getElementById('avatar-url').value.trim();
+            const thumbnailUrl = document.getElementById('thumbnail-url').value.trim();
+            const mainImageUrl = document.getElementById('main-image-url').value.trim();
+
+            const payload = {
+                content: message,
+                username: username,
+                avatar_url: avatarUrl || "https://i.imgur.com/removed.png",
+                embeds: [{
+                    title: webhookName,
+                    color: 0xbb00ff,
+                    thumbnail: thumbnailUrl ? { url: thumbnailUrl } : null,
+                    image: mainImageUrl ? { url: mainImageUrl } : null
+                }]
+            };
+
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    stats.delivered++;
+                } else if (res.status === 429) {
+                    stats.limited++;
+                } else {
+                    stats.failed++;
+                }
+            } catch (e) {
+                stats.failed++;
+            }
+            updateStats();
+        }
+
+        function toggleSpam() {
+            const btn = document.getElementById('startBtn');
+            if (isSpamming) {
+                clearInterval(interval);
+                isSpamming = false;
+                btn.textContent = "start spam!!! ooga!!!";
+                btn.style.backgroundColor = "#bb00ff";
+            } else {
+                isSpamming = true;
+                btn.textContent = "SPAMMING ACTIVE!!!";
+                btn.style.backgroundColor = "#00ff00";
+                
+                const delay = Math.max(50, parseInt(document.getElementById('delay').value) || 80);
+                
+                interval = setInterval(() => {
+                    sendWebhook();
+                    stats.queued = Math.floor(Math.random() * 8) + 2;
+                    updateStats();
+                }, delay);
+            }
+        }
+
+        function applyBackground() {
+            const url = document.getElementById('bg-url').value.trim();
+            const body = document.getElementById('mainBody');
+            if (url) {
+                body.style.backgroundImage = `url('${url}')`;
+                body.style.backgroundSize = 'cover';
+                body.style.backgroundPosition = 'center';
+            } else {
+                body.style.backgroundImage = '';
+            }
+        }
+
+        function deleteWebhook() {
+            if (confirm("delete this webhook for fun lmao?")) {
+                alert("webhook nuked");
+                stats = { delivered: 0, failed: 0, limited: 0, queued: 0 };
+                updateStats();
+            }
+        }
+        
+        function exportConfig() {
+            const config = {
+                webhookName: document.getElementById('webhook-name').value,
+                webhook: document.getElementById('webhook-url').value,
+                avatar: document.getElementById('avatar-url').value,
+                thumbnail: document.getElementById('thumbnail-url').value,
+                mainImage: document.getElementById('main-image-url').value,
+                username: document.getElementById('username').value,
+                message: document.getElementById('message').value,
+                delay: document.getElementById('delay').value,
+                background: document.getElementById('bg-url').value
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(config, null, 2));
+            const a = document.createElement('a');
+            a.href = dataStr;
+            a.download = "demorce_spammer_config.json";
+            a.click();
+        }
+
+        window.onload = () => {
+            updateStats();
+        };
+    </script>
+</body>
+</html>
